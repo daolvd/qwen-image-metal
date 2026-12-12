@@ -1,0 +1,11 @@
+/models
+/build/
+/target/
+/.cache/
+/benchmarks/
+.DS_Store
+
+# local notes and reports
+/*_plan.md
+/docs/
+/benchmarks/
