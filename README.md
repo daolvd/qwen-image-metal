@@ -175,3 +175,7 @@ Measured before the Rust DiT: 1024×1024, four Euler steps, CFG 1.
 | Edit, cached dynamic LoRA | 82.9 s | 1.66 GB | 50,847 |
 
 The 6 GB footprint limit passed. The 25 s cold / 18 s cached latency target did not.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). It builds on `stable-diffusion.cpp` and ggml (both MIT, pulled in as a submodule and overlaid at build time); the Metal overlay in `vendor/flash-attention/` plugs into ggml's Metal backend and follows its conventions, so check ggml's license terms if you reuse it separately. Model weights, LoRAs and the VAE are not part of this repository. They are downloaded from their own repositories under their own licenses (for example the Qwen research license), so check those before any use beyond research.
