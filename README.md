@@ -2,6 +2,8 @@
 
 Qwen-Image 2.1 (Q4_K_M) text-to-image and reference-image editing on Apple Silicon. The diffusion transformer (DiT) runs on a Rust + Metal engine with hand-written kernels and layer-by-layer weight streaming. Text conditioning (Qwen3-VL) and the VAE still go through the pinned `stable-diffusion.cpp` Metal backend. The binary is `qwen-omni-metal`.
 
+Built with [Claude Code](https://claude.com/claude-code): the Rust and Metal code was written and debugged in pair-programming sessions with it, and every number below was measured on a real machine.
+
 All numbers below were measured on one machine: **Apple M3 Pro, 18 GB, macOS 27.2**, tiny VAE, seed 42 unless stated. Timings vary by about ±4 s between runs on this machine. The scripts in `scripts/` reproduce them.
 
 > **3.8× less GPU-wired memory, 1.8× faster end to end than upstream `sd-cli`, 1.4× faster attention, ~19× faster decode, and 7× faster at 512².** All measured on an M3 Pro, same machine and prompt family. Fine print below each number.
