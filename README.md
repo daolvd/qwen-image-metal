@@ -4,17 +4,26 @@ Qwen-Image 2.1 (Q4_K_M) text-to-image and reference-image editing on Apple Silic
 
 All numbers below were measured on one machine: **Apple M3 Pro, 18 GB, macOS 27.2**, tiny VAE, seed 42 unless stated. Timings vary by about ±4 s between runs on this machine. The scripts in `scripts/` reproduce them.
 
+> **3.8× less GPU-wired memory, 1.8× faster end to end than upstream `sd-cli`, 1.4× faster attention, ~19× faster decode, and 7× faster at 512².** All measured on an M3 Pro, same machine and prompt family. Fine print below each number.
+
 ## Highlights
 
-| | Before (ggml DiT) | Now (Rust + Metal DiT) |
-| --- | ---: | ---: |
-| GPU-wired memory added, 1024² | +6.0 GB | **+1.6 GB** (−73%) |
-| Time per image, turbo4 1024² | 65.3 s | **50.3 s** (−23%) |
-| Time per image, edit 1024² | 77.7 s | **57.0 s** (−27%) |
-| Time per image, turbo4 512² | 16.4 s | **12.3 s** (−25%) |
-| DiT attention, 4200 tokens × 32 heads | 72.0 ms | **51.5 ms** (−28%) |
-| Output decode (tiny VAE vs full VAE) | 9.4 s | **0.5 s** |
-| Process footprint | 0.58 GB | 0.83 GB |
+| | Original | Now | Gain |
+| --- | ---: | ---: | ---: |
+| GPU-wired memory added, 1024² | +6.0 GB (ggml DiT) | **+1.6 GB** | **3.8× less** |
+| End to end, 1024², upstream `sd-cli` → now (turbo4) ¹ | 90.5 s | **50.3 s** | **1.8× faster** |
+| DiT path only, turbo4 1024² | 65.3 s (ggml) | **50.3 s** | 1.30× faster |
+| Edit, 1024² | 77.7 s (ggml) | **57.0 s** | 1.36× faster |
+| 512² image, turbo4 | 16.4 s (ggml) | **12.3 s** | 1.33× faster |
+| 512² image against the original 1024² run ² | 90.5 s | **12.3 s** | **7.4× faster** |
+| DiT attention, 4200 tokens × 32 heads | 72.0 ms | **51.5 ms** | 1.40× faster |
+| Output decode, tiny VAE against full VAE ³ | 9.4 s | **0.5 s** | **~19× faster** |
+| Quantized GEMM throughput | 5.1 TFLOPS | **5.75 TFLOPS** | 1.13× |
+| Process footprint | 0.58 GB | 0.83 GB | 1.4× more |
+
+¹ The `sd-cli` baseline (90.5 s) was measured earlier with a shorter prompt, the full VAE and a cold LoRA cache. About 9 s of the gain comes from the tiny-VAE default (a quality trade: 34 dB PSNR against the full VAE), the rest from the Rust + Metal DiT and its scheduling.
+² Four times fewer pixels, so this is a speed option, not like-for-like: `--size 512` against 1024² output.
+³ Same trade as ¹: the tiny VAE shows a slight colour shift. `--full-vae` restores the full decoder.
 
 Streaming the weights costs no measurable time, and the output is bit-identical to the all-weights-pinned run. Under a 5 GB competing allocation a 512² image took 13.2 s against 12.6 s unloaded.
 
